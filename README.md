@@ -1,7 +1,26 @@
-# Automation-of-Thermal-Power-Plant-Using-PLC-Ladder-Logic
+# Automation of Thermal Power Plant Using PLC Ladder Logic
 
-<!-- summary -->
-# Summary
+**A PLC program that starts nine power plant machines in a safe order from one button, and stops them all with another.**
+
+[Report](Report/Report.pdf) | [Video](https://samaythakur.vercel.app/media/plc_video.mp4) | [Project page](https://samaythakur.vercel.app/#thermal-power-plant-plc)
+
+| Made for | When | Team |
+|---|---|---|
+| Course project, sixth semester | 2025–26 | 3 students |
+
+## Contents
+
+1. [At a glance](#at-a-glance)
+2. [See it work](#see-it-work)
+3. [Understand the project](#understand-the-project)
+4. [How it works](#how-it-works)
+5. [Decisions and results](#decisions-and-results)
+6. [Study guide](#study-guide)
+7. [What is in this repository](#what-is-in-this-repository)
+
+**Short on time?** Read [At a glance](#at-a-glance). **Studying it?** Go in order, then answer the questions in the [Study guide](#study-guide) without looking.
+
+## At a glance
 
 - **Problem:** Power plant machines must start in a strict order. Starting them by hand invites mistakes.
 - **What I did:** In a team of three, I planned the machine order, wrote the ladder logic, tested it and wrote the report.
@@ -9,51 +28,172 @@
 - **Limit:** It moves on after a set time, without checking sensors.
 - **Tools:** Allen-Bradley CompactLogix, Studio 5000, ladder logic
 
-<!-- demo -->
-# Demo
+## See it work
 
 [![The first part of the ladder logic in Studio 5000](images/ladder.png)](https://samaythakur.vercel.app/media/plc_video.mp4)
 
 *The first part of the ladder logic. [Watch the program in Studio 5000](https://samaythakur.vercel.app/media/plc_video.mp4).*
 
-<img src="images/sequence.png" width="360" alt="Flowchart of the order in which the nine machines start">
+## Understand the project
 
-*The start order, from the [report](Report/Report.pdf).*
+### In simple words
 
-# Project Overview
-- Developed an automated Thermal Power Plant control system using PLC Ladder Logic programming for sequential startup and shutdown of major plant sub-systems.
-- Designed industrial automation logic for ID Fan, FD Fan, Burner, Boiler-Heater, Steam Valve, Generator, Cooling Pump, Conveyor, and Ash Pump operations.
-- Implemented sequential control using Allen-Bradley PLC addressing and On-Delay Timers (TON) with 5-second inter-stage delays for safe plant operation.
-- Developed Start/Stop seal-in latch circuits, timer-based interlocking logic, and automated process sequencing using Ladder Logic instructions such as XIC, XIO, OTE, TON, and Done Bits (.DN).
-- Applied PLC-based industrial automation concepts to improve operational safety, reliability, scalability, and reduced manual intervention in thermal power plant processes.
+A power plant has many machines, and they must start in the right order. For example, air must be moving before you light the fire, or it is dangerous.
 
-# Project Flowchart
-1. Operator presses Start button.
-2. Control Relay (CR) latch circuit energises and maintains system ON state.
-3. ID Fan starts to create airflow inside the boiler furnace.
-4. TON Timer t1 introduces 5-second delay.
-5. FD Fan starts to push fresh air into the furnace.
-6. TON Timer t2 introduces another 5-second delay.
-7. Burner ignites to start fuel combustion.
-8. TON Timer t3 stabilises combustion process.
-9. Boiler-Heater activates to produce steam.
-10. Steam Valve opens to allow steam flow toward the turbine.
-11. Generator activates (the turbine has no separate output in the program).
-12. Cooling Pump starts for condenser cooling operation.
-13. Conveyor system starts supplying fuel continuously.
-14. Ash Pump activates to remove combustion residue.
-15. On pressing Stop button:
-   - All outputs de-energise
-   - Timers reset
-   - Entire plant shuts down safely
+We wrote a program for an industrial controller, called a PLC. An operator presses Start once. The program switches on nine machines one after another, waiting five seconds between each.
 
-# Results & Conclusion
-- Successfully implemented PLC-based automation for sequential startup and shutdown of major Thermal Power Plant sub-systems.
-- Achieved safe interlocked operation using 8 TON timers (19 rungs) with fixed 5-second inter-stage delays between each process stage.
-- Demonstrated automated control of ID Fan, FD Fan, Burner, Boiler-Heater, Steam Valve, Generator, Cooling Pump, Conveyor, and Ash Pump using Ladder Logic programming.
-- Implemented Start/Stop seal-in latch circuits and timer-based process sequencing for reliable industrial automation control.
-- Achieved a complete sequential startup cycle of approximately 40 seconds for all nine machines.
-- Limit: stages advance on time alone. A real plant would also need sensor feedback before each step.
-- Demonstrated the effectiveness of PLC Ladder Logic for industrial automation applications requiring safety, reliability, fault isolation, and process sequencing.
-- Validated that PLC-based automation reduces manual intervention, minimises operational errors, improves safety interlocking, and enhances overall plant efficiency.
-- Concluded that PLC automation can be extended further with HMI panels, SCADA systems, remote monitoring, and fault-tolerant industrial control architectures.
+Pressing Stop turns everything off together. The program works on time alone, so it doesn’t check that a machine really started. In a real plant, sensors should confirm each step.
+
+### Problem
+
+Power plant machines have to start in a strict order. A burner that lights before there is airflow is dangerous. Doing this by hand invites mistakes, so the order belongs in the control program.
+
+## How it works
+
+### The start order
+
+```mermaid
+flowchart TD
+    S0["<b>Induced draft fan</b><br/>Gets air moving"]
+    S1["<b>Forced draft fan</b><br/>Feeds air to the furnace"]
+    S2["<b>Burner</b><br/>Lights the fuel"]
+    S3["<b>Boiler heater</b><br/>Makes steam"]
+    S4["<b>Steam valve</b><br/>Lets steam through"]
+    S5["<b>Generator</b><br/>Produces power"]
+    S6["<b>Cooling pump</b><br/>Cools the steam"]
+    S7["<b>Conveyor</b><br/>Keeps fuel coming"]
+    S8["<b>Ash pump</b><br/>Clears the waste"]
+    S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
+```
+
+### How the logic works
+
+- Pressing Start latches a control relay, so the system stays on after the button is released.
+- Each machine starts a 5-second on-delay timer. When it finishes, the next machine starts.
+- A machine can start only if the one before it is on.
+- Pressing Stop drops the relay, which switches off every output and resets the sequence.
+
+### Rung by rung
+
+| Rungs | What they do |
+|---|---|
+| **0** | Start and Stop buttons, with a latch that keeps the control relay on |
+| **1 and 2** | Induced draft fan on, then timer 1 starts |
+| **3 and 4** | Forced draft fan on, then timer 2 |
+| **5 and 6** | Burner on, then timer 3 |
+| **7 and 8** | Boiler heater on, then timer 4 |
+| **9 and 10** | Steam valve opens, then timer 5 |
+| **11 and 12** | Generator on, then timer 7 |
+| **13 and 14** | Cooling pump on, then timer 8 |
+| **15 and 16** | Conveyor on, then timer 9 |
+| **17** | Ash pump on, the last machine |
+| **18** | Resets timer 1 when the control relay is off |
+
+Timer names skip number 6, so there are eight timers. The report describes a turbine stage as well, but the final program doesn’t have a separate output for it.
+
+### Instructions used
+
+| Instruction | What it does |
+|---|---|
+| **XIC** | True when a signal is on |
+| **XIO** | True when a signal is off |
+| **OTE** | Switches an output on while the rung is true |
+| **TON** | Waits a set time, then signals done |
+| **.DN** | The done signal of a timer |
+
+## Decisions and results
+
+### Decisions and trade-offs
+
+| Decision | Why |
+|---|---|
+| **One relay controls everything** | A single Stop shuts down every machine at once |
+| **Fixed 5-second waits** | Easy to test and explain, but they don’t prove a machine is ready |
+| **One timer for each stage** | Each wait can be changed without touching the others |
+
+### Results
+
+The program covers all nine machines with 8 timers and 19 rungs. A full startup takes about 40 seconds. The report includes every rung and the input and output map.
+
+### Limits
+
+- Stages advance on time alone. A real plant would also check pressure, flow and temperature.
+- There is no fault handling if a machine fails to start.
+- It is a course project and was not connected to a real plant.
+
+### What I would do next
+
+- Replace waits with sensor checks at the burner and boiler first, where a mistake is most dangerous.
+- Add an operator screen, alarms and a controlled shutdown order.
+
+## Study guide
+
+### Words to know
+
+| Term | Plain meaning |
+|---|---|
+| **PLC** | Programmable logic controller: a tough computer that runs machines |
+| **Ladder logic** | A programming style that looks like an electrical relay diagram |
+| **Rung** | One line of ladder logic: a condition and an action |
+| **TON** | On-delay timer: waits a set time, then signals done |
+| **Latch, or seal-in** | A path that keeps a signal on after the button is released |
+| **Induced and forced draft fans** | One pulls gases out of the furnace, the other pushes fresh air in |
+| **Interlock** | A rule that blocks an action until it is safe |
+
+### What I learned
+
+- Order is a safety feature. Put it in the program, not in someone’s memory.
+- A timer shows that time has passed, not that the machine is ready.
+- Simple, repeated logic is easier to check and to repair.
+
+### Test yourself
+
+Answer out loud first, then open the answer.
+
+<details>
+<summary><b>Why does the fan start before the burner?</b></summary>
+
+Air has to move through the furnace first, so fuel and gases don’t collect before ignition.
+
+</details>
+
+<details>
+<summary><b>What happens if a machine fails to start?</b></summary>
+
+The program would still move on after five seconds. That is its main weakness, and sensor feedback would fix it.
+
+</details>
+
+<details>
+<summary><b>Why does the plant stay on after Start is released?</b></summary>
+
+The Start signal latches a control relay. The relay keeps itself on until Stop is pressed.
+
+</details>
+
+<details>
+<summary><b>Is stopping everything at once safe?</b></summary>
+
+It is simple and fine for a course project. A real plant needs a controlled order, such as keeping cooling on for longer.
+
+</details>
+
+<details>
+<summary><b>How long does startup take?</b></summary>
+
+About 40 seconds: eight waits of five seconds.
+
+</details>
+
+## What is in this repository
+
+| File or folder | What it is |
+|---|---|
+| [Report](Report/Report.pdf) | Every rung, timer and address |
+| [Software Implementation](Software%20Implementation) | Video of the program in Studio 5000 |
+
+The Studio 5000 project file is not included. The report shows the full program.
+
+---
+
+Built by [Samay Thakur](https://github.com/samaythakur). More projects on [samaythakur.vercel.app](https://samaythakur.vercel.app/).
