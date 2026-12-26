@@ -1,5 +1,14 @@
 # Automation-of-Thermal-Power-Plant-Using-PLC-Ladder-Logic
 
+<!-- summary -->
+# Summary
+
+- **Problem:** Power plant machines must start in a strict order. Starting them by hand invites mistakes.
+- **What I did:** In a team of three, I planned the machine order, wrote the ladder logic, tested it and wrote the report.
+- **Result:** 19 rungs of logic, with a 5-second wait between machines, documented in a report.
+- **Limit:** It moves on after a set time, without checking sensors.
+- **Tools:** Allen-Bradley CompactLogix, Studio 5000, ladder logic
+
 <!-- demo -->
 # Demo
 
