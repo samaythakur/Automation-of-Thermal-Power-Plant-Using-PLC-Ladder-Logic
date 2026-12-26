@@ -1,5 +1,16 @@
 # Automation-of-Thermal-Power-Plant-Using-PLC-Ladder-Logic
 
+<!-- demo -->
+# Demo
+
+[![The first part of the ladder logic in Studio 5000](images/ladder.png)](https://samaythakur.vercel.app/media/plc_video.mp4)
+
+*The first part of the ladder logic. [Watch the program in Studio 5000](https://samaythakur.vercel.app/media/plc_video.mp4).*
+
+<img src="images/sequence.png" width="360" alt="Flowchart of the order in which the nine machines start">
+
+*The start order, from the [report](Report/Report.pdf).*
+
 # Project Overview
 - Developed an automated Thermal Power Plant control system using PLC Ladder Logic programming for sequential startup and shutdown of major plant sub-systems.
 - Designed industrial automation logic for ID Fan, FD Fan, Burner, Boiler-Heater, Steam Valve, Generator, Cooling Pump, Conveyor, and Ash Pump operations.
