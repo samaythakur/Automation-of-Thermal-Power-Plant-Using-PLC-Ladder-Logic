@@ -18,45 +18,50 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 
 **1. The problem**
 
-- Power plant machines must start in the right order.
-- If the burner lights before air moves, it is dangerous.
-- Doing it by hand invites mistakes.
+- Power plant machines must start in the right order. If the burner lights before air moves, fuel and gases can collect, which is dangerous.
+- A person can forget a step, so the order should be in a program.
+- I worked in a team of three. I planned the order, wrote the ladder logic, tested it and wrote the report.
 
-**2. My part**
+**2. The basic idea**
 
-- Team of three.
-- I planned the machine order, wrote the ladder logic, tested it and wrote the report.
+- A plant burns fuel to make steam, and steam turns a turbine to make electricity.
+- Fire needs air first, steam needs fire first, and the generator needs steam first.
+- So each machine depends on the one before it. That gives the order.
 
-**3. How it starts**
+**3. What we chose, and why**
 
-- One Start button.
-- Nine machines, one after another, 5 seconds apart.
-- Fans first, then burner, heater, steam valve, generator, cooling pump, conveyor and ash pump.
+- A PLC, because it is built for heat, dust and vibration, and repeats the same order every time.
+- One control relay for the whole plant, so one Stop turns everything off.
+- A 5-second wait between machines, because it is simple to test and explain.
 
-**4. How it works inside**
+**4. How it works**
 
-- Start switches on a control relay, which stays on.
-- Each machine starts a timer. When it ends, the next machine starts.
-- Stop switches off the relay, so everything stops together.
+- Press Start: the relay switches on and keeps itself on.
+- The first fan starts, and its timer runs for 5 seconds. Then the next machine starts.
+- The order is two fans, burner, boiler heater, steam valve, generator, cooling pump, conveyor and ash pump.
+- Press Stop: the relay switches off, all nine stop and the timers reset.
 
 **5. The result**
 
-- 19 rungs and 8 timers.
-- Full startup in about 40 seconds.
+- 19 rungs of logic and 8 timers. A full startup takes about 40 seconds.
 
-**6. What is missing**
+**6. What can go wrong**
 
-- It works on time alone, with no sensors.
-- If a machine fails to start, the program still moves on.
-- It was not connected to a real plant.
+- A machine fails to start: the program still moves on, because it checks time and not the machine.
+- The Stop wire breaks: the program would not notice.
+- The power goes: everything stays off until someone presses Start again, which is the safe way.
 
 **7. What I would change**
 
-- Add sensors, starting with airflow before the burner.
+- Add sensors, starting with airflow before the burner, because that mistake is the most dangerous.
 - Wire Stop so that a broken wire also stops the plant.
-- Start cooling before steam flows.
+- Start cooling before steam flows, and keep it on for longer when stopping.
 
-**8. What I learned**
+**8. What is missing**
+
+- It is a course project and was not connected to a real plant.
+
+**9. What I learned**
 
 - A timer shows that time has passed, not that a machine is ready.
 
@@ -75,78 +80,6 @@ flowchart TD
     S8["<b>Ash pump</b><br/>Clears the waste"]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
 ```
-
-## Questions and answers
-
-Click a line to open it.
-
-<details>
-<summary><b>What questions</b></summary>
-
-**What is a PLC?**<br>
-An industrial computer that controls machines. It reads inputs, runs the program and switches outputs, again and again.
-
-**What is ladder logic?**<br>
-A way to program a PLC that looks like an electrical diagram. Each line is called a rung.
-
-**What hardware and software did you use?**<br>
-It was written for an Allen-Bradley CompactLogix PLC in Studio 5000.
-
-**What is the main weakness?**<br>
-It uses time only. Nothing confirms that a machine is really running.
-
-</details>
-
-<details>
-<summary><b>Why questions</b></summary>
-
-**Why does the fan start before the burner?**<br>
-Air must move through the furnace first, so fuel and gases don’t collect before ignition.
-
-**Why 5 seconds?**<br>
-It is easy to test and explain. In a real plant, each wait would depend on the machine and its sensors.
-
-**Why use a PLC and not a normal computer?**<br>
-It is built for heat, dust and vibration, and it repeats the same order every time.
-
-**Why is there no timer 6?**<br>
-It was meant for a turbine stage. The final program goes from the steam valve straight to the generator.
-
-</details>
-
-<details>
-<summary><b>How questions</b></summary>
-
-**How does it stay on after Start is released?**<br>
-The Start signal switches on a control relay, and the relay keeps itself on until Stop is pressed.
-
-**How does one machine wait for another?**<br>
-Each has a 5-second timer. The next one starts only when the timer is done and the one before is on.
-
-**How does Stop work?**<br>
-It switches off the relay. All nine outputs go off, and the timers go back to zero.
-
-**How long does startup take?**<br>
-About 40 seconds: eight waits of five seconds.
-
-</details>
-
-<details>
-<summary><b>What if questions</b></summary>
-
-**What if a machine fails to start?**<br>
-The program still moves on after five seconds. Sensor feedback would fix that.
-
-**What if the Stop wire breaks?**<br>
-The program would not notice. I would use a normally closed button, so a broken wire also stops the plant.
-
-**What if the power goes and comes back?**<br>
-Everything stays off until someone presses Start.
-
-**What if this was a real plant?**<br>
-I would add sensors, alarms, an emergency stop and a controlled shutdown order, such as keeping cooling on for longer.
-
-</details>
 
 ## More details
 
@@ -198,17 +131,6 @@ Timer names skip number 6, so there are eight timers. The report describes a tur
 - All the timers go back to zero.
 - The next Start begins from the first fan again.
 - After a power cut, the plant also stays off until Start is pressed.
-
-</details>
-
-<details>
-<summary><b>Decisions and trade-offs</b></summary>
-
-| Decision | Why |
-|---|---|
-| **One relay controls everything** | A single Stop shuts down every machine at once |
-| **Fixed 5-second waits** | Easy to test and explain, but they don’t prove a machine is ready |
-| **One timer for each stage** | Each wait can be changed without touching the others |
 
 </details>
 
