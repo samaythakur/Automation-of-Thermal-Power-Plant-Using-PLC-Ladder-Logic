@@ -16,32 +16,49 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 
 ## The project, start to end
 
-**1. The problem**<br>
-Power plant machines must start in the right order. If the burner lights before air is moving, it is dangerous. Doing this by hand invites mistakes.
+**1. The problem**
 
-**2. My part**<br>
-In a team of three, I planned the machine order, wrote the ladder logic, tested it and wrote the report.
+- Power plant machines must start in the right order.
+- If the burner lights before air moves, it is dangerous.
+- Doing it by hand invites mistakes.
 
-**3. The order**<br>
-The fans start first to move air, then the burner, boiler heater and steam valve. After that come the generator, cooling pump, coal conveyor and ash pump.
+**2. My part**
 
-**4. How the program works**<br>
-Pressing Start switches on a control relay, which stays on after you let go. The first machine starts, and a 5-second timer runs. When it finishes, the next machine starts, and so on.
+- Team of three.
+- I planned the machine order, wrote the ladder logic, tested it and wrote the report.
 
-**5. How it stops**<br>
-Every machine depends on that one relay. Pressing Stop switches it off, so all nine machines stop together and the timers reset.
+**3. How it starts**
 
-**6. The result**<br>
-19 rungs of logic and 8 timers. A full startup takes about 40 seconds.
+- One Start button.
+- Nine machines, one after another, 5 seconds apart.
+- Fans first, then burner, heater, steam valve, generator, cooling pump, conveyor and ash pump.
 
-**7. Its main weakness**<br>
-It works on time alone. If a machine fails to start, the program still moves on. A broken wire to the Stop button would also go unnoticed.
+**4. How it works inside**
 
-**8. What I would change**<br>
-Add sensors, starting with airflow before the burner. Wire Stop so that a broken wire also stops the plant. Start cooling before steam flows.
+- Start switches on a control relay, which stays on.
+- Each machine starts a timer. When it ends, the next machine starts.
+- Stop switches off the relay, so everything stops together.
 
-**9. What I learned**<br>
-A timer shows that time has passed, not that a machine is ready.
+**5. The result**
+
+- 19 rungs and 8 timers.
+- Full startup in about 40 seconds.
+
+**6. What is missing**
+
+- It works on time alone, with no sensors.
+- If a machine fails to start, the program still moves on.
+- It was not connected to a real plant.
+
+**7. What I would change**
+
+- Add sensors, starting with airflow before the burner.
+- Wire Stop so that a broken wire also stops the plant.
+- Start cooling before steam flows.
+
+**8. What I learned**
+
+- A timer shows that time has passed, not that a machine is ready.
 
 ## In one picture
 
@@ -58,6 +75,78 @@ flowchart TD
     S8["<b>Ash pump</b><br/>Clears the waste"]
     S0 --> S1 --> S2 --> S3 --> S4 --> S5 --> S6 --> S7 --> S8
 ```
+
+## Questions and answers
+
+Click a line to open it.
+
+<details>
+<summary><b>What questions</b></summary>
+
+**What is a PLC?**<br>
+An industrial computer that controls machines. It reads inputs, runs the program and switches outputs, again and again.
+
+**What is ladder logic?**<br>
+A way to program a PLC that looks like an electrical diagram. Each line is called a rung.
+
+**What hardware and software did you use?**<br>
+It was written for an Allen-Bradley CompactLogix PLC in Studio 5000.
+
+**What is the main weakness?**<br>
+It uses time only. Nothing confirms that a machine is really running.
+
+</details>
+
+<details>
+<summary><b>Why questions</b></summary>
+
+**Why does the fan start before the burner?**<br>
+Air must move through the furnace first, so fuel and gases don’t collect before ignition.
+
+**Why 5 seconds?**<br>
+It is easy to test and explain. In a real plant, each wait would depend on the machine and its sensors.
+
+**Why use a PLC and not a normal computer?**<br>
+It is built for heat, dust and vibration, and it repeats the same order every time.
+
+**Why is there no timer 6?**<br>
+It was meant for a turbine stage. The final program goes from the steam valve straight to the generator.
+
+</details>
+
+<details>
+<summary><b>How questions</b></summary>
+
+**How does it stay on after Start is released?**<br>
+The Start signal switches on a control relay, and the relay keeps itself on until Stop is pressed.
+
+**How does one machine wait for another?**<br>
+Each has a 5-second timer. The next one starts only when the timer is done and the one before is on.
+
+**How does Stop work?**<br>
+It switches off the relay. All nine outputs go off, and the timers go back to zero.
+
+**How long does startup take?**<br>
+About 40 seconds: eight waits of five seconds.
+
+</details>
+
+<details>
+<summary><b>What if questions</b></summary>
+
+**What if a machine fails to start?**<br>
+The program still moves on after five seconds. Sensor feedback would fix that.
+
+**What if the Stop wire breaks?**<br>
+The program would not notice. I would use a normally closed button, so a broken wire also stops the plant.
+
+**What if the power goes and comes back?**<br>
+Everything stays off until someone presses Start.
+
+**What if this was a real plant?**<br>
+I would add sensors, alarms, an emergency stop and a controlled shutdown order, such as keeping cooling on for longer.
+
+</details>
 
 ## More details
 
@@ -148,35 +237,6 @@ Timer names skip number 6, so there are eight timers. The report describes a tur
 | **Induced and forced draft fans** | One pulls gases out of the furnace, the other pushes fresh air in |
 | **Interlock** | A rule that blocks an action until it is safe |
 | **Normally closed button** | A button that sends a signal until it is pressed |
-
-</details>
-
-<details>
-<summary><b>Questions you might have</b></summary>
-
-**Is the interlocking real?**<br>
-Only inside the program. Each step needs the one before it to be switched on, but nothing confirms that the machine is really running. A real interlock would read a sensor, such as an airflow switch.
-
-**What if the wire to the Stop button breaks?**<br>
-The program would not notice, because it stops only when it receives a signal. I would use a normally closed button, so losing the signal stops the plant.
-
-**Why is there no timer 6?**<br>
-It was meant for a turbine stage. The final program goes from the steam valve straight to the generator, so timer 6 isn’t used.
-
-**Why does the fan start before the burner?**<br>
-Air has to move through the furnace first, so fuel and gases don’t collect before ignition.
-
-**What happens if a machine fails to start?**<br>
-The program would still move on after five seconds. That is its main weakness, and sensor feedback would fix it.
-
-**Why does the plant stay on after Start is released?**<br>
-The Start signal latches a control relay. The relay keeps itself on until Stop is pressed.
-
-**Is stopping everything at once safe?**<br>
-It is simple and fine for a course project. A real plant needs a controlled order, such as keeping cooling on for longer.
-
-**How long does startup take?**<br>
-About 40 seconds: eight waits of five seconds.
 
 </details>
 
