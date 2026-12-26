@@ -18,52 +18,43 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 
 **1. The problem**
 
-- Power plant machines must start in the right order. If the burner lights before air moves, fuel and gases can collect, which is dangerous.
-- A person can forget a step, so the order should be in a program.
-- I worked in a team of three. I planned the order, wrote the ladder logic, tested it and wrote the report.
+Machines in a power plant must start in the correct order. If the burner lights before air is moving, fuel and gases can collect, which is dangerous. A person can forget a step, so the order should be controlled by a program. I worked in a team of three. I planned the order, wrote the ladder logic, tested it and wrote the report.
 
 **2. The basic idea**
 
-- A plant burns fuel to make steam, and steam turns a turbine to make electricity.
-- Fire needs air first, steam needs fire first, and the generator needs steam first.
-- So each machine depends on the one before it. That gives the order.
+A power plant burns fuel to make steam, and the steam turns a turbine to produce electricity. Fire needs air, steam needs fire, and the generator needs steam. Each machine therefore depends on an earlier one, and this gives the starting order.
 
 **3. What we chose, and why**
 
-- A PLC, because it is built for heat, dust and vibration, and repeats the same order every time.
-- One control relay for the whole plant, so one Stop turns everything off.
-- A 5-second wait between machines, because it is simple to test and explain.
+Three decisions shaped the program.
+
+- **A PLC:** It is built for heat, dust and vibration, and it repeats the same order every time.
+- **One control relay:** A single Stop button can switch off the whole plant.
+- **A 5-second wait:** It is simple to test and explain.
 
 **4. How it works**
 
-- Press Start: the relay switches on and keeps itself on.
-- The first fan starts, and its timer runs for 5 seconds. Then the next machine starts.
-- The order is two fans, burner, boiler heater, steam valve, generator, cooling pump, conveyor and ash pump.
-- Press Stop: the relay switches off, all nine stop and the timers reset.
+When the operator presses Start, a control relay switches on and holds itself on. The first fan starts, and a 5-second timer runs before the next machine starts. The order is two fans, burner, boiler heater, steam valve, generator, cooling pump, conveyor and ash pump. When Stop is pressed, the relay switches off, all nine machines stop, and the timers reset.
 
 **5. The result**
 
-- 19 rungs of logic and 8 timers. A full startup takes about 40 seconds.
+The program has 19 rungs of logic and 8 timers, and a full startup takes about 40 seconds. It is a course project and was not connected to a real plant.
 
 **6. What can go wrong**
 
-- A machine fails to start: the program still moves on, because it checks time and not the machine.
-- The Stop wire breaks: the program would not notice.
-- The power goes: everything stays off until someone presses Start again, which is the safe way.
+The program depends on time and does not check the machines.
+
+- **A machine fails to start:** The program still continues to the next one.
+- **The Stop wire breaks:** The program would not detect it.
+- **The power fails:** Everything stays off until Start is pressed again, which is the safe behavior.
 
 **7. What I would change**
 
-- Add sensors, starting with airflow before the burner, because that mistake is the most dangerous.
-- Wire Stop so that a broken wire also stops the plant.
-- Start cooling before steam flows, and keep it on for longer when stopping.
+I would add sensors, beginning with airflow before the burner, because that mistake is the most dangerous. I would wire the Stop button so that a broken wire also stops the plant. I would also start the cooling before steam flows.
 
-**8. What is missing**
+**8. What I learned**
 
-- It is a course project and was not connected to a real plant.
-
-**9. What I learned**
-
-- A timer shows that time has passed, not that a machine is ready.
+A timer shows that time has passed. It does not show that a machine is ready.
 
 ## In one picture
 
