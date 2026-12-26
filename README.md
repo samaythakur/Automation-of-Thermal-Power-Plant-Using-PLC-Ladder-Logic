@@ -15,10 +15,10 @@
 3. [Understand the project](#understand-the-project)
 4. [How it works](#how-it-works)
 5. [Decisions and results](#decisions-and-results)
-6. [Study guide](#study-guide)
+6. [Terms and takeaways](#terms-and-takeaways)
 7. [What is in this repository](#what-is-in-this-repository)
 
-**Short on time?** Read [At a glance](#at-a-glance). **Studying it?** Go in order, then answer the questions in the [Study guide](#study-guide) without looking.
+**Short on time?** Read [At a glance](#at-a-glance). New words are explained in [Terms and takeaways](#terms-and-takeaways).
 
 ## At a glance
 
@@ -126,7 +126,7 @@ The program covers all nine machines with 8 timers and 19 rungs. A full startup 
 - Replace waits with sensor checks at the burner and boiler first, where a mistake is most dangerous.
 - Add an operator screen, alarms and a controlled shutdown order.
 
-## Study guide
+## Terms and takeaways
 
 ### Words to know
 
@@ -145,45 +145,6 @@ The program covers all nine machines with 8 timers and 19 rungs. A full startup 
 - Order is a safety feature. Put it in the program, not in someone’s memory.
 - A timer shows that time has passed, not that the machine is ready.
 - Simple, repeated logic is easier to check and to repair.
-
-### Test yourself
-
-Answer out loud first, then open the answer.
-
-<details>
-<summary><b>Why does the fan start before the burner?</b></summary>
-
-Air has to move through the furnace first, so fuel and gases don’t collect before ignition.
-
-</details>
-
-<details>
-<summary><b>What happens if a machine fails to start?</b></summary>
-
-The program would still move on after five seconds. That is its main weakness, and sensor feedback would fix it.
-
-</details>
-
-<details>
-<summary><b>Why does the plant stay on after Start is released?</b></summary>
-
-The Start signal latches a control relay. The relay keeps itself on until Stop is pressed.
-
-</details>
-
-<details>
-<summary><b>Is stopping everything at once safe?</b></summary>
-
-It is simple and fine for a course project. A real plant needs a controlled order, such as keeping cooling on for longer.
-
-</details>
-
-<details>
-<summary><b>How long does startup take?</b></summary>
-
-About 40 seconds: eight waits of five seconds.
-
-</details>
 
 ## What is in this repository
 
