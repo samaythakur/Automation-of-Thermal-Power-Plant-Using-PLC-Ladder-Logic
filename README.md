@@ -14,7 +14,7 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 
 *The first part of the ladder logic. [Watch the program in Studio 5000](https://samaythakur.vercel.app/media/plc_video.mp4).*
 
-## The project, start to end
+## Project walkthrough
 
 ### 1. The problem
 
