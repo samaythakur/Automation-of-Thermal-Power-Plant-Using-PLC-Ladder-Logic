@@ -6,7 +6,7 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 
 | Made for | When | Team | Tools |
 |---|---|---|---|
-| Course project, sixth semester | May 2026 | 3 students | Allen-Bradley CompactLogix, Studio 5000, ladder logic |
+| Course project, sixth semester | April – May 2026 | 3 students | Allen-Bradley CompactLogix, Studio 5000, ladder logic |
 
 ## See it work
 
