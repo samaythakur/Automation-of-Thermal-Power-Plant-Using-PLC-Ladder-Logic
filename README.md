@@ -1,6 +1,6 @@
 # Automation of Thermal Power Plant Using PLC Ladder Logic
 
-We wrote a program for an industrial controller (PLC) that starts nine power plant machines in a safe order from one button. It waits 5 seconds between machines, and one Stop button turns everything off. It is a course project and was not connected to a real plant.
+This PLC ladder logic program automates the startup of nine thermal power plant machines in a fixed, safe sequence. It completes the full startup in about 40 seconds, using 19 rungs and 8 timers.
 
 [Report](Report/Report.pdf) | [Video](https://samaythakur.vercel.app/media/plc_video.mp4) | [Project page](https://samaythakur.vercel.app/#thermal-power-plant-plc)
 
@@ -8,71 +8,49 @@ We wrote a program for an industrial controller (PLC) that starts nine power pla
 |---|---|---|---|
 | Course project, sixth semester | April – May 2026 | 3 students | Allen-Bradley CompactLogix, Studio 5000, ladder logic |
 
-## See it work
+## Demonstration
 
 [![The first part of the ladder logic in Studio 5000](images/ladder.png)](https://samaythakur.vercel.app/media/plc_video.mp4)
 
 *The first part of the ladder logic. [Watch the program in Studio 5000](https://samaythakur.vercel.app/media/plc_video.mp4).*
 
-## Project walkthrough
+## Introduction
 
-### 1. The problem
+The machines in a thermal power plant must start in a defined order. If the burner lights before air is flowing, fuel and gases can collect, which is dangerous. A person can forget a step, so the sequence should be controlled by a program.
 
-Machines in a power plant must start in the correct order. If the burner lights before air is moving, fuel and gases can collect, which is dangerous. A person can forget a step, so the order should be controlled by a program. I worked in a team of three. I planned the order, wrote the ladder logic, tested it and wrote the report.
+This program runs on a programmable logic controller (PLC), an industrial computer that controls machines. It was completed by a team of three as a course project. I planned the sequence, wrote the ladder logic, tested it and prepared the report.
 
-### 2. The basic idea
+## Approach
 
-A power plant burns fuel to make steam, and the steam turns a turbine to produce electricity. Fire needs air, steam needs fire, and the generator needs steam. Each machine therefore depends on an earlier one, and this gives the starting order.
+A thermal power plant burns fuel to produce steam, and the steam drives a turbine to generate electricity. Fire needs air, steam needs fire, and the generator needs steam. Each machine therefore depends on an earlier one, and this gives the starting sequence.
 
-### 3. What we chose, and why
+## System design
 
-Three decisions shaped the program.
+When the operator presses Start, a control relay switches on and stays on. The first fan starts, and a 5-second timer runs before the next machine starts. A fixed interval was selected, because it is simple to test and explain.
 
-- **A PLC:** It is built for heat, dust and vibration, and it repeats the same order every time.
-- **One control relay:** A single Stop button can switch off the whole plant.
-- **A 5-second wait:** It is simple to test and explain.
+The program is written in ladder logic, a programming style that looks like an electrical diagram. Each line is called a rung. Each machine except the last has one rung that switches it on and one that starts its timer.
 
-### 4. How it works
+Every machine depends on the same control relay. When Stop is pressed, the relay switches off, all nine machines stop together, and the timers return to zero.
 
-When the operator presses Start, a control relay switches on and holds itself on. The first fan starts, and a 5-second timer runs before the next machine starts. The order is two fans, burner, boiler heater, steam valve, generator, cooling pump, conveyor and ash pump. When Stop is pressed, the relay switches off, all nine machines stop, and the timers reset.
+## Results
 
-### 5. The result
+The program has 19 rungs and 8 timers, and a complete startup takes about 40 seconds. It was developed as a course project and has not been connected to a physical plant.
 
-The program has 19 rungs of logic and 8 timers, and a full startup takes about 40 seconds. It is a course project and was not connected to a real plant.
+## Limitations and future work
 
-### 6. What can go wrong
+The sequence is controlled by time and does not check the machines. If a machine fails to start, the program continues to the next one. The order is also simplified.
 
-The program depends on time and does not check the machines.
+Future work would add sensors, starting with an airflow check before the burner, because that mistake is the most dangerous. The Stop button would be wired so that a broken wire also stops the plant.
 
-- **A machine fails to start:** The program still continues to the next one.
-- **The Stop wire breaks:** The program would not detect it.
-- **The power fails:** Everything stays off until Start is pressed again, which is the safe behavior.
+## Conclusion
 
-### 7. What I would change
+The program gives the same startup sequence every time. It also shows that a timer alone does not confirm that a machine is ready, so a real plant would also need sensors.
 
-I would add sensors, beginning with airflow before the burner, because that mistake is the most dangerous. I would wire the Stop button so that a broken wire also stops the plant. I would also start the cooling before steam flows.
+The [project page](https://samaythakur.vercel.app/#thermal-power-plant-plc) gives the complete explanation, with pictures and references.
 
-### 8. What I learned
+## Technical details
 
-A timer shows that time has passed. It does not show that a machine is ready.
-
-## The steps at a glance
-
-| Step | What happens |
-|---|---|
-| **1. Induced draft fan** | Gets air moving |
-| **2. Forced draft fan** | Feeds air to the furnace |
-| **3. Burner** | Lights the fuel |
-| **4. Boiler heater** | Makes steam |
-| **5. Steam valve** | Lets steam through |
-| **6. Generator** | Produces power |
-| **7. Cooling pump** | Cools the steam |
-| **8. Conveyor** | Keeps fuel coming |
-| **9. Ash pump** | Clears the waste |
-
-## More details
-
-Click a line to open it.
+Select a line to open it.
 
 <details>
 <summary><b>What happens, second by second</b></summary>
@@ -108,7 +86,7 @@ Click a line to open it.
 | **17** | Ash pump on, the last machine |
 | **18** | Resets timer 1 when the control relay is off |
 
-Timer names skip number 6, so there are eight timers. The report describes a turbine stage as well, but the final program doesn’t have a separate output for it.
+Timer names skip number 6, so there are eight timers. The report describes a turbine stage as well, but the final program does not have a separate output for it.
 
 </details>
 
@@ -124,11 +102,11 @@ Timer names skip number 6, so there are eight timers. The report describes a tur
 </details>
 
 <details>
-<summary><b>Limits</b></summary>
+<summary><b>Detailed limitations</b></summary>
 
 - Stages advance on time alone. A real plant would also check pressure, flow and temperature.
 - There is no fault handling if a machine fails to start. The program checks its own output signals, not the machines.
-- If the wire to the Stop button breaks, the program can’t tell. Real plants wire Stop so that a broken wire also stops the plant, and add a separate emergency stop.
+- If the wire to the Stop button breaks, the program does not detect it. Real plants wire Stop so that a broken wire also stops the plant, and add a separate emergency stop.
 - The order is simplified. In a real plant, cooling water runs before steam reaches the turbine, and the coal supply is ready before the burner needs it.
 - Some rung numbers and addresses in the report’s text differ from its ladder diagrams. This page follows the diagrams.
 - It is a course project and was not connected to a real plant.
@@ -136,22 +114,22 @@ Timer names skip number 6, so there are eight timers. The report describes a tur
 </details>
 
 <details>
-<summary><b>Terms used</b></summary>
+<summary><b>Terms</b></summary>
 
-| Term | Plain meaning |
+| Term | Definition |
 |---|---|
-| **PLC** | Programmable logic controller: a tough computer that runs machines |
-| **Ladder logic** | A programming style that looks like an electrical relay diagram |
-| **Rung** | One line of ladder logic: a condition and an action |
-| **TON** | On-delay timer: waits a set time, then signals done |
-| **Latch, or seal-in** | A path that keeps a signal on after the button is released |
-| **Induced and forced draft fans** | One pulls gases out of the furnace, the other pushes fresh air in |
-| **Interlock** | A rule that blocks an action until it is safe |
-| **Normally closed button** | A button that sends a signal until it is pressed |
+| **PLC** | A programmable logic controller is a strong industrial computer that controls machines. |
+| **Ladder logic** | Ladder logic is a programming style that looks like an electrical relay diagram. |
+| **Rung** | A rung is one line of ladder logic, with a condition and an action. |
+| **TON** | An on-delay timer waits for a set time and then gives a signal. |
+| **Latch, or seal-in** | A latch keeps a signal on after the button is released. |
+| **Induced and forced draft fans** | The induced draft fan pulls gases out of the furnace, and the forced draft fan pushes fresh air in. |
+| **Interlock** | An interlock is a rule that blocks an action until it is safe. |
+| **Normally closed button** | A normally closed button sends a signal until it is pressed. |
 
 </details>
 
-## What is in this repository
+## Repository contents
 
 | File or folder | What it is |
 |---|---|
